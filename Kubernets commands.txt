@@ -1,0 +1,35 @@
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+kubectl get pods
+
+kubectl get deployments
+kubectl get services
+kubectl get pods -o wide
+
+kubectl describe service web-app-service
+kubectl get endpointslices -l kubernetes.io/service-name=web-app-service
+
+kubectl run test-client --image=curlimages/curl --restart=Never -it --rm -- sh
+
+for i in $(seq 1 20); do
+  echo "Request $i"
+  curl -s http://web-app-service
+  echo
+done
+
+kubectl get pods
+kubectl run test-client --image=curlimages/curl --restart=Never -it --rm -- sh
+
+while true; do
+  curl -s http://web-app-service
+  echo
+  sleep 1
+done
+
+kubectl get pods
+kubectl delete pod YOUR_POD_NAME
+kubectl get pods -w
+
+kubectl get deployments
+kubectl get pods
+kubectl get endpointslices -l kubernetes.io/service-name=web-app-service
